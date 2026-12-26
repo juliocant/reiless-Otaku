@@ -45,7 +45,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Cerrar menú si se pulsa fuera en móvil
     document.addEventListener('click', function (e) {
-      if (!nav.contains(e.target) && e.target !== navToggle && nav.classList.contains('open')) {
+      if ((!nav.contains(e.target) || e.target.closest('a')) && !navToggle.contains(e.target) && nav.classList.contains('open')) {
         nav.classList.remove('open');
         navToggle.classList.remove('open');
         navToggle.setAttribute('aria-expanded', 'false');

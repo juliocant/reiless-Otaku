@@ -8,3 +8,5 @@ venv/
 *.py[cod]
 .vscode/
 Thumbs.db
+
+/work/
