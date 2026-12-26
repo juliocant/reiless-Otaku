@@ -99,13 +99,13 @@
 <main class="carrito-wrapper">
 <div class="container carrito-inner">
 <h1>Tu carrito</h1>
-<p class="muted">Revisa los productos seleccionados antes de finalizar tu compra.</p>
+<p class="muted">Confirma tu selección. En WhatsApp podrás acordar la entrega y el pago.</p>
 <div aria-live="polite" class="cart-page-items" id="carrito-items"></div>
 <div class="total" id="total">Total: C$0</div>
 <div class="cart-page-actions">
 <button class="btn btn-secondary" id="vaciar-carrito-btn">Vaciar carrito</button>
-<a class="btn btn-primary" href="tienda.html">Seguir comprando</a>
-<button class="btn btn-primary" id="realizar-pedido-btn">Realizar pedido</button>
+<a class="btn btn-secondary" href="tienda.html#filtros">Seguir comprando</a>
+<button class="btn btn-primary" id="realizar-pedido-btn">Continuar en WhatsApp →</button>
 </div>
 </div>
 </main>
@@ -162,7 +162,7 @@
         const img=document.createElement('img'); img.src=normalizarRutaImagen(item.img); img.alt=item.nombre||'Producto'; img.loading='lazy'; img.decoding='async'; img.onerror=()=>{ img.onerror=null; img.src='/img/placeholder.webp'; };
         const meta=document.createElement('div');
         const name=document.createElement('p'); name.className='item-nombre'; name.textContent=item.nombre||'Producto';
-        const sub=document.createElement('div'); sub.className='item-meta'; sub.textContent=(item.talla?('Talla: '+item.talla):'');
+        const sub=document.createElement('div'); sub.className='item-meta'; sub.textContent=(item.talla ? 'Talla '+item.talla+' · ' : '')+'C$'+formatPrice(item.precio || 0)+' por unidad';
         meta.appendChild(name); meta.appendChild(sub);
         left.appendChild(img); left.appendChild(meta);
         const actions=document.createElement('div'); actions.className='item-actions';
@@ -194,20 +194,17 @@
       }
       localStorage.setItem('carrito',JSON.stringify(carrito));
       window.dispatchEvent(new CustomEvent('carrito:actualizado'));
-      renderCarrito();
     }
     function eliminarItem(index){
       const carrito=JSON.parse(localStorage.getItem('carrito'))||[];
       carrito.splice(index,1);
       localStorage.setItem('carrito',JSON.stringify(carrito));
       window.dispatchEvent(new CustomEvent('carrito:actualizado'));
-      renderCarrito();
     }
     function vaciarCarrito(){
       if(!confirm('¿Seguro que quieres vaciar el carrito?')) return;
       localStorage.setItem('carrito', JSON.stringify([]));
       window.dispatchEvent(new CustomEvent('carrito:actualizado'));
-      renderCarrito();
     }
     function realizarPedido(){
       const carrito=JSON.parse(localStorage.getItem('carrito'))||[];
@@ -225,6 +222,8 @@
     document.addEventListener('DOMContentLoaded',()=>{
       renderCarrito();
       document.getElementById('vaciar-carrito-btn').addEventListener('click', vaciarCarrito);
+      window.addEventListener('carrito:actualizado',renderCarrito);
+      window.addEventListener('storage',renderCarrito);
       document.getElementById('realizar-pedido-btn').addEventListener('click', realizarPedido);
     });
   </script>

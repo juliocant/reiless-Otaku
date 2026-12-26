@@ -1,5 +1,4 @@
 document.addEventListener("DOMContentLoaded", function () {
-  const enlacesAgregar = document.querySelectorAll(".agregar-carrito");
   const vistaPrevia = document.getElementById("vista-previa-carrito");
   const listaCarrito = document.getElementById("lista-carrito");
   const contador = document.getElementById("contador-carrito");
@@ -93,7 +92,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="cart-item-info">
               <strong>${nombre}</strong>
               ${talla ? `<span class="cart-item-size">${talla}</span>` : ""}
-              ${precioNum ? `<div class="cart-item-price">C$${precioNum.toFixed(0)}</div>` : ""}
+              ${precioNum ? `<div class="cart-item-price">C$${(precioNum * cantidad).toFixed(0)}</div>` : ""}
               <div class="mini-cart-controls" aria-label="Cantidad de ${nombre}">
                 <button type="button" class="mini-cart-qty" data-action="minus" aria-label="Disminuir cantidad">−</button>
                 <span>${cantidad}</span>
@@ -163,6 +162,10 @@ document.addEventListener("DOMContentLoaded", function () {
     notificacion.setAttribute("role", "status");
     notificacion.textContent = `✓ ${nombreProducto} añadido al carrito`;
 
+    const link = document.createElement('a');
+    link.href = '/carrito.html';
+    link.textContent = 'Ver carrito →';
+    notificacion.append(link);
     document.body.appendChild(notificacion);
     requestAnimationFrame(() => {
       notificacion.classList.add("show");
@@ -170,11 +173,11 @@ document.addEventListener("DOMContentLoaded", function () {
     setTimeout(() => {
       notificacion.classList.remove("show");
       setTimeout(() => notificacion.remove(), 250);
-    }, 1900);
+    }, 4200);
   }
 
-  enlacesAgregar.forEach(enlace => {
-    enlace.addEventListener("click", function (e) {
+  function agregarProducto(e) {
+
       e.preventDefault();
 
       const productoEl = this.closest(".product-card, .producto, .detalle-producto, .product-detail, .product-info");
@@ -223,7 +226,10 @@ document.addEventListener("DOMContentLoaded", function () {
       guardarCarrito(carrito);
       actualizarVistaCarrito();
       mostrarAnimacionAgregar(nombre + (talla ? ` (${talla})` : ""));
-    });
+  }
+  document.addEventListener('click', event => {
+    const button = event.target.closest('.agregar-carrito');
+    if (button) agregarProducto.call(button, event);
   });
 
   function abrirCarrito() {
