@@ -1157,3 +1157,26 @@ header nav a[aria-current] { color:#c3baff; opacity:1 }
   .carrito-wrapper .item-left img { width:70px; height:70px }
   .carrito-wrapper .btn-eliminar { color:#ffacb9; padding:10px 6px; background:transparent; border:none }
 }
+/* Controles del catálogo */
+.browse-controls { gap:18px; padding:24px; background:linear-gradient(115deg,#1c192d,#12121f 75%); border-color:#383249 }
+.browse-controls .choices { gap:9px; flex-wrap:wrap; overflow:visible }
+.browse-controls .choices button { display:inline-flex; align-items:center; justify-content:center; background:#222132; color:#e6e2f5; font-weight:600; padding:0 17px; border:1px solid #413e54; transition:background .15s,border-color .15s }
+.browse-controls .choices button:hover { border-color:#ac98ff; background:#32274f }
+.browse-controls .choices button[aria-pressed=true] { background:#6742d8; border-color:#9476fa; color:white }
+.browse-status { padding-top:12px; color:#dedbeb }
+.browse-status button { font-weight:650; text-decoration:none; padding:0 12px; background:#ffffff08; border-radius:9px }
+.browse-status button:hover { background:#ffffff15 }
+.product-card .price-row .mini-btn { display:flex; justify-content:center; align-items:center; width:100%; height:auto; padding:10px 4px; line-height:1.3; white-space:nowrap; text-align:center; cursor:pointer; transition:background .15s }
+.product-card .price-row .mini-btn:hover { background:#7852eb }
+.product-card .price-row .mini-btn:active { background:#5030af }
+@media(max-width:740px){
+  .browse-controls { padding:14px; gap:12px }
+  .browse-controls .choices { gap:6px }
+  .browse-controls .choices button { font-size:13px; padding:0 11px; min-height:38px }
+  .browse-status { font-size:13px; gap:4px }
+  .browse-status button { padding:0 6px }
+  .product-grid .price-row .mini-btn { font-size:clamp(11px,3.4vw,14px) }
+}
+.browse-controls select { max-width:none; width:100% }
+body:has(.browse) .whatsapp-float { position:static; display:flex; margin:16px auto; width:fit-content; height:auto; padding:10px 18px; gap:8px; font-size:16px; color:#071b12; border-radius:24px }
+body:has(.browse) .whatsapp-float::after { content:"WhatsApp"; font-weight:700 }
