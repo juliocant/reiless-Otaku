@@ -14,7 +14,7 @@
 
   const panel = document.querySelector('#filtros .filter-panel');
   const shop = !!panel && location.pathname.endsWith('/tienda.html');
-  const grids = [...document.querySelectorAll('.product-grid')].filter(g => !g.closest('.best-sellers') && g.querySelector('.product-card'));
+  const grids = [...document.querySelectorAll('main .product-grid[data-catalogo]')];
   if (!shop && !grids.length) return;
   if (!shop && (location.pathname === '/' || location.pathname === '/index.html')) return;
 
@@ -48,6 +48,10 @@
   }
   function render() {
     if (!ready) return;
+    if (shop) {
+      const filtering = Boolean(category || query.value.trim() || limit.value);
+      document.querySelectorAll('#categorias,#mas-vendido').forEach(section => { section.hidden = filtering; });
+    }
     const words = clean(query.value).split(/\s+/);
     const results = items.filter(i => (!category || i.types.includes(category)) &&
       (!limit.value || i.price <= Number(limit.value)) && words.every(word => i.text.includes(word)));
@@ -74,7 +78,12 @@
     if (shop) {
       const links = [...panel.querySelectorAll('.filter-chip')].slice(1);
       const sources = links.map(a=>[a.textContent,a.href]);
-      sources.push(['Camisetas','/camisetas/One%20Piece/onepiece.html']);
+      document.querySelectorAll('a[href$="#categorias"],a[href$="#mas-vendido"]').forEach(link => {
+        link.addEventListener('click', () => {
+          form.reset();
+          refresh();
+        });
+      });
       panel.replaceWith(block);
       block.classList.remove('container');
       block.insertAdjacentHTML('afterbegin','<h2>Explora el catálogo</h2>');
@@ -92,8 +101,8 @@
         if (!res.ok) throw Error(type);
         const template = document.createElement('template');
         template.innerHTML = await res.text();
-        return [...template.content.querySelectorAll('.product-grid .product-card')].filter(c=>
-          !c.closest('.best-sellers') && (c.querySelector('.agregar-carrito') || c.querySelector('a[data-ficha],a[href*="/camisetas/"]')));
+        return [...template.content.querySelectorAll('.product-grid[data-catalogo] > .product-card')].filter(c=>
+          (c.querySelector('.agregar-carrito') || c.querySelector('a[data-ficha],a[href*="/camisetas/"]')));
       }));
       pages.forEach((page,index)=>{
         if (page.status === 'rejected' || !page.value.length) {
@@ -123,6 +132,8 @@
       if (cards.length < 3) return;
       block.id='catalog-search';
       grids[0].before(block);
+      const name = document.querySelector('main h1')?.textContent;
+      if (name) query.placeholder = 'Buscar en ' + name.toLowerCase();
       block.classList.remove('container');
       choices.hidden=true;
       cards.forEach(c=>add(c,''));
@@ -135,6 +146,7 @@
     }
     ready=true;
     render();
+    if (!shop && location.hash === '#catalog-search') block.scrollIntoView({behavior:'instant'});
     if (location.hash === '#filtros' && shop) document.getElementById('filtros').scrollIntoView({behavior:'instant'});
   }
   load();
