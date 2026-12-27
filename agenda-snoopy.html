@@ -29,6 +29,12 @@
 .inside {display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
 .inside img {border-radius:14px;margin-bottom:8px}
 @media(max-width:730px){.agenda-layout,.inside{grid-template-columns:1fr;gap:22px}.agenda-preview .cover{width:158px}.portadas button{font-size:12px}.agenda-preview{padding:10px}}
+html:has(#visor[open]) {overflow:hidden}
+#visor {margin:auto;width:min(96vw,1500px);max-width:96vw;max-height:96dvh;padding:0;border:1px solid #514867;border-radius:16px;background:#151522;color:white}
+#visor::backdrop {background:rgba(4,3,12,.9)}
+#visor form {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 16px;font-weight:700;font-size:15px}
+#visor button {flex:none;width:46px;height:46px;cursor:pointer;border:1px solid #9d89e9;border-radius:50%;background:#432f79;color:white;font-size:30px;line-height:1}
+#visor img {width:100%;max-height:calc(96dvh - 82px);object-fit:contain;background:#090912}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Agenda Snoopy 2027","image":"https://reilessotaku.com/img/snoopy2027/agenda.jpg","offers":{"@type":"Offer","price":600,"priceCurrency":"NIO","url":"https://reilessotaku.com/agenda-snoopy.html"}}</script>
 </head>
@@ -88,6 +94,13 @@
 <a href="/img/snoopy2027/38.jpg"><img loading="lazy" src="/img/snoopy2027/38.jpg" alt="">Balance del mes y notas ↗</a>
 <a href="/img/snoopy2027/42.jpg"><img loading="lazy" src="/img/snoopy2027/42.jpg" alt="">Dibujos para colorear ↗</a>
 </div>
+<dialog id="visor" aria-labelledby="foto-titulo">
+<form method="dialog">
+<span id="foto-titulo"></span>
+<button aria-label="Cerrar imagen" autofocus>×</button>
+</form>
+<img alt="">
+</dialog>
 </main>
 <script>
 const covers = document.querySelectorAll('.portadas button');
@@ -102,6 +115,22 @@ function choose(button) {
 }
 covers.forEach(b=>b.addEventListener('click',()=>choose(b)));
 choose(covers[0]);
+const visor = document.getElementById('visor');
+document.querySelectorAll('.inside a').forEach(link => {
+  link.setAttribute('aria-haspopup','dialog');
+  link.addEventListener('click', event => {
+    event.preventDefault();
+    const title = link.textContent.replace('↗','').trim();
+    document.getElementById('foto-titulo').textContent = title;
+    const image = visor.querySelector('img');
+    image.src = link.href;
+    image.alt = title;
+    visor.showModal();
+  });
+});
+visor.addEventListener('click', event => {
+  if (event.target === visor) visor.close();
+});
 </script>
 <footer>
 <div class="container footer-grid">
