@@ -192,7 +192,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // Seleccionar primera por defecto
   if (miniaturas.length > 0) {
-    miniaturas[0].click();
+    const selected = new URLSearchParams(location.search).get('diseno');
+    (Array.from(miniaturas).find(m => m.dataset.variante === selected) || miniaturas[0]).click();
   }
 });
 

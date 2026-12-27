@@ -39,6 +39,67 @@
   const choices = form.querySelector('.choices');
   let category = '', count = 10, ready = false;
   const items = [];
+  const grouped = grids.some(grid => grid.hasAttribute('data-series'));
+  const fullGallery = !!document.querySelector('.series-page');
+  // Cada carpeta nueva de camisetas crea una fila en el orden de sus tarjetas.
+  const seriesNames = {
+    'TLOZ Coleccion': 'The Legend of Zelda',
+    'JJK coleccion': 'Jujutsu Kaisen'
+  };
+  function themeOf(card) {
+    const path = card.querySelector('a')?.getAttribute('href') || '';
+    const folder = decodeURIComponent(path.split('/')[2] || 'Otros diseños');
+    return card.dataset.tema || seriesNames[folder] || folder;
+  }
+  function displaySeries(results) {
+    const groups = new Map(items.map(({type})=>[type,[]]));
+    for (const {card,type} of results) {
+      groups.get(type).push(card);
+    }
+    list.className = 'series-list';
+    list.replaceChildren();
+    choices.replaceChildren();
+    choices.hidden = [...groups.values()].filter(cards=>cards.length).length < 2;
+    for (const [theme,cards] of groups) {
+      if (!cards.length) continue;
+      const row = document.createElement('div');
+      row.className = 'series-row';
+      row.id = theme === 'Jujutsu Kaisen' ? 'jjk' : clean(theme).replace(/[^a-z0-9]+/g,'-');
+      const jump = document.createElement('a');
+      jump.href = '#' + row.id;
+      jump.textContent = theme;
+      choices.append(jump);
+      row.innerHTML = `<div class="series-heading"><h2></h2><span></span>
+        <div class="series-arrows"><button type="button" aria-label="Anteriores">‹</button><button type="button" aria-label="Siguientes">›</button></div></div>
+        <div class="series-track" role="region" tabindex="0"></div>`;
+      row.querySelector('h2').textContent = theme;
+      row.querySelector('span').textContent = cards.length + (cards.length === 1 ? ' diseño' : ' diseños');
+      const track = row.querySelector('.series-track');
+      track.setAttribute('aria-label',theme);
+      track.append(...cards);
+      const arrows = row.querySelector('.series-arrows');
+      if (row.id === 'jjk') {
+        const link = document.createElement('a');
+        link.href = '/camisetas/JJK%20coleccion/index.html';
+        link.textContent = 'Ver todos →';
+        arrows.before(link);
+      }
+      const [prev,next] = arrows.children;
+      function sync() {
+        const end = track.scrollWidth - track.clientWidth;
+        arrows.hidden = end < 2;
+        prev.disabled = track.scrollLeft < 2;
+        next.disabled = track.scrollLeft >= end - 2;
+      }
+      const move = dir => track.scrollBy({left:dir*(track.clientWidth+16),behavior:'smooth'});
+      prev.onclick = () => move(-1);
+      next.onclick = () => move(1);
+      track.onscroll = sync;
+      list.append(row);
+      sync();
+      if (window.ResizeObserver) new ResizeObserver(sync).observe(track);
+    }
+  }
   function add(card, type) {
     const name = card.querySelector('h3')?.textContent || '';
     const price = Number(card.querySelector('.price')?.textContent.replace(/[^0-9.]/g,''));
@@ -62,10 +123,12 @@
       results.forEach(i=>{i.rank=groups.get(i.type)||0; groups.set(i.type,i.rank+1);});
       results.sort((a,b)=>a.rank-b.rank);
     }
-    const shown = results.slice(0,count);
-    list.replaceChildren(...shown.map(i=>i.card));
+    const shown = fullGallery ? results : results.slice(0,count);
+    if (grouped) displaySeries(shown);
+    else list.replaceChildren(...shown.map(i=>i.card));
     more.hidden = shown.length >= results.length;
     output.textContent = results.length ? `${shown.length} de ${results.length} productos` : 'Sin resultados. Prueba otro nombre o aumenta el precio máximo.';
+    if (fullGallery && results.length) output.textContent = results.length + (results.length === 1 ? ' diseño' : ' diseños');
     choices.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.value === category)));
   }
   function refresh() { count = 10; render(); }
@@ -136,7 +199,7 @@
       if (name) query.placeholder = 'Buscar en ' + name.toLowerCase();
       block.classList.remove('container');
       choices.hidden=true;
-      cards.forEach(c=>add(c,''));
+      cards.forEach(c=>add(c,grouped ? themeOf(c) : ''));
       grids.forEach((grid,i)=>{
         grid.hidden=true;
         if (i && grid.closest('section') !== grids[0].closest('section')) grid.closest('section').hidden=true;
@@ -146,6 +209,7 @@
     }
     ready=true;
     render();
+    if (grouped && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});
     if (!shop && location.hash === '#catalog-search') block.scrollIntoView({behavior:'instant'});
     if (location.hash === '#filtros' && shop) document.getElementById('filtros').scrollIntoView({behavior:'instant'});
   }
