@@ -88,12 +88,12 @@
       }
       const seen = new Map();
       const pages = await Promise.allSettled(sources.map(async ([type,url])=>{
-        const res = await fetch(url,{signal:AbortSignal.timeout(12000)});
+        const res = await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(12000)});
         if (!res.ok) throw Error(type);
         const template = document.createElement('template');
         template.innerHTML = await res.text();
         return [...template.content.querySelectorAll('.product-grid .product-card')].filter(c=>
-          !c.closest('.best-sellers') && (c.querySelector('.agregar-carrito') || c.querySelector('a[href*="/camisetas/"]')));
+          !c.closest('.best-sellers') && (c.querySelector('.agregar-carrito') || c.querySelector('a[data-ficha],a[href*="/camisetas/"]')));
       }));
       pages.forEach((page,index)=>{
         if (page.status === 'rejected' || !page.value.length) {
